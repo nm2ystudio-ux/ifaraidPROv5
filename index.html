@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faraid Pro — Kalkulator Pusaka (Lelaki/Perempuan)</title>
+<style>
+:root{
+--gap:14px; --radius:12px; --bg:#f6f7fb; --card:#fff; --ink:#222; --muted:#666;
+--line:#ececf5; --brand:#4c8bf5; --accent:#6ecb63; --warnbg:#fff6e5; --warnbd:#f5d48c;
+}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,"Noto Sans","Helvetica Neue",Arial}
+body{margin:0;background:var(--bg);color:var(--ink)}
+header{padding:24px 16px 8px;text-align:center}
+header h1{margin:0 0 6px;font-size:clamp(20px,3.4vw,30px)}
+header p{margin:0;color:#555}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.grid{display:grid;gap:var(--gap)}
+.g2{grid-template-columns:1.3fr .7fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:980px){.g2{grid-template-columns:1fr}.g3{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:0 2px 12px rgba(0,0,0,.06);padding:16px}
+label{display:block;font-size:14px;color:#333;margin-bottom:6px}
+input[type="number"],select,input[type="text"]{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:10px;font-size:16px;background:#fff}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted);font-size:13px}
+.btn{cursor:pointer;border:1px solid #dcdcf0;background:#fff;padding:10px 14px;border-radius:10px}
+.btn:hover{background:#f3f5ff}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.ghost{background:#fff;border-color:#ddd}
+.switch{position:relative;display:inline-block;width:48px;height:28px;vertical-align:middle}
+.switch input{display:none}
+.slider{position:absolute;cursor:pointer;inset:0;background:#ddd;transition:.2s;border-radius:34px}
+.slider:before{content:"";position:absolute;height:22px;width:22px;left:3px;top:3px;background:white;transition:.2s;border-radius:50%}
+input:checked + .slider{background:var(--brand)}
+input:checked + .slider:before{transform:translateX(20px)}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+th{background:#fafafe}
+tfoot td{font-weight:700}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace}
+.warn{background:var(--warnbg);border:1px solid var(--warnbd);padding:10px 12px;border-radius:10px;color:#8a6800}
+.ok{background:#eaf9f0;border:1px solid #bfe5cc;padding:10px 12px;border-radius:10px;color:#176b3a}
+canvas{width:100%;max-width:520px;aspect-ratio:1/1;border:1px solid #f0f0f5;border-radius:12px;background:#fff}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.section-title{margin:0 0 8px;font-size:18px}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid #e8e8f5;background:#fafafe;font-size:12px}
+.helper{background:#f7fbff;border:1px solid #d8e9ff;padding:10px 12px;border-radius:10px;color:#0b3b82}
+.tip{background:#fff7fb;border:1px solid #ffd1ec;padding:10px 12px;border-radius:10px;color:#6e0360}
+.info{background:#eef7ff;border:1px solid #cfe5ff;padding:10px 12px;border-radius:10px;color:#0b3b82}
+small.help{color:#777}
+details.helper-wrap summary{cursor:pointer;font-weight:600}
+.kbd{background:#f0f0f6;border:1px solid #e0e0ee;border-radius:6px;padding:0 6px}
+@media print{
+/* Hanya cetak keputusan, aset dan penyelesaian */
+body{background:#fff;color:#000}
+header, .no-print, section.card input, section.card button, .helper-wrap, .toolbar{display:none !important}
+.print-layout{display:block !important}
+main{max-width:none;padding:0}
+.card{box-shadow:none;border-radius:0;padding:0}
+}
+.print-layout{display:none}
+.assets-list .asset-row{display:flex;gap:8px;align-items:center}
+.assets-list .asset-row input[type="text"]{flex:1}
+.assets-list .asset-row input[type="number"]{width:160px}
+.settle-list{margin-top:12px}
+.settle-item{padding:8px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+.print-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.print-header .title{font-weight:700}
+.print-meta{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+<h1>Faraid Pro</h1>
+<p>Kalkulator pusaka si mati <b>lelaki/perempuan</b> — waris: suami/isteri, ibu, ayah, anak lelaki/perempuan. Sokong ʿUmariyyatain & ʿawl.</p>
+</header>
+
+<main class="grid g2">
+<!-- Kawasan Input -->
+<section class="card grid" style="gap:16px">
+<div class="grid g3">
+<div>
+<label for="decedent">Jenis Si Mati</label>
+<select id="decedent">
+<option value="male">Lelaki</option>
+<option value="female">Perempuan</option>
+</select>
+</div>
+<div>
+<label for="estate">Nilai Harta Bersih (RM)</label>
+<input id="estate" type="number" min="0" step="0.01" placeholder="cth: 1200000">
+<div class="muted">Selepas tolak hutang, kos jenazah & wasiat ≤ 1/3.</div>
+</div>
+<div>
+<label>&nbsp;</label>
+<span class="badge" id="statusBadge">Mod asas</span>
+</div>
+</div>
+
+<div class="grid g3">
+<div id="spouseWrap">
+<label id="spouseLbl">Isteri</label>
+<label class="switch"><input id="hasSpouse" type="checkbox" checked><span class="slider"></span></label>
+</div>
+<div>
+<label>Ibu</label>
+<label class="switch"><input id="hasMother" type="checkbox" checked><span class="slider"></span></label>
+</div>
+<div>
+<label>Ayah</label>
+<label class="switch"><input id="hasFather" type="checkbox" checked><span class="slider"></span></label>
+</div>
+</div>
+
+<div class="grid g3">
+<div>
+<label for="sons">Anak Lelaki (bilangan)</label>
+<input id="sons" type="number" min="0" step="1" value="1">
+</div>
+<div>
+<label for="daughters">Anak Perempuan (bilangan)</label>
+<input id="daughters" type="number" min="0" step="1" value="0">
+</div>
+<div class="row" style="align-items:flex-end;justify-content:flex-start">
+<button class="btn ghost" id="reset">Set Semula</button>
+<button class="btn" id="fillDemo">Isi Contoh</button>
+</div>
+</div>
+
+<!-- Pembantu input: Anak mengikut pasangan -->
+<details class="helper-wrap">
+<summary>➕ Anak mengikut pasangan (pembantu input)</summary>
+<div class="helper" style="margin-top:8px">
+Masukkan anak bagi setiap pasangan. Sistem akan <b>menjumlahkan automatik</b> ke “Anak Lelaki/Perempuan”.
+<div id="marriages" style="margin-top:8px"></div>
+<div class="row" style="margin-top:8px">
+<button class="btn" id="addMarriage">Tambah Perkahwinan</button>
+<span class="muted">Jumlah auto: <span id="autoSum" class="kbd">0L + 0P</span></span>
+</div>
+</div>
+<div class="info" style="margin-top:8px">
+<b>Nota:</b> Dalam faraid, semua <i>anak kandung</i> (daripada mana-mana perkahwinan) <b>dikira bersama</b> mengikut jantina untuk agihan <b>2:1</b> jika wujud anak lelaki.
+</div>
+</details>
+
+<div class="tip">
+<b>Pencerahan istilah:</b> “Seibu sebapa / sebapa / seibu” hanya dipakai untuk <b>adik-beradik si mati</b>, <u>bukan</u> untuk anak. Anak sentiasa kategori “anak kandung” kepada si mati.
+</div>
+
+<!-- Asset input -->
+<div class="card" style="padding:12px">
+<h3 class="section-title">Senarai Aset (Tambah/Edit)</h3>
+<div class="muted">Tambahkan aset sebenar — contoh: Rumah, Akaun Bank, Emas. Nilai dalam RM.</div>
+<div class="assets-list" id="assetsList" style="margin-top:10px"></div>
+<div class="row" style="margin-top:10px">
+<button class="btn" id="addAsset">+ Tambah Aset</button>
+<button class="btn" id="autoAssign">Cadang Agihan Aset</button>
+<button class="btn" id="clearAssets">Kosongkan Aset</button>
+</div>
+</div>
+
+<div class="grid g3">
+<div class="warn" id="umariyyatainNote">☝️ Tiada anak? Jika ada pasangan + ibu + ayah, kalkulator guna <span class="code">ʿUmariyyatain</span>: Ibu ambil 1/3 daripada baki selepas pasangan.</div>
+<div class="ok" id="awlNote" style="display:none">ℹ️ Berlaku <b>ʿawl</b>: pecahan tetap melebihi 1. Semua bahagian diskala agar jumlah tepat 1.</div>
+<div></div>
+</div>
+
+<div class="toolbar no-print">
+<button class="btn" id="save">Simpan Kes</button>
+<button class="btn" id="load">Muat Kes</button>
+<button class="btn" id="export">Eksport CSV</button>
+<button class="btn" id="print">Cetak Laporan</button>
+</div>
+</section>
+
+<!-- Keputusan + Carta -->
+<section class="card grid" style="gap:16px">
+<div class="grid g2" style="align-items:center">
+<div>
+<h3 class="section-title">Keputusan Pembahagian</h3>
+<div class="muted">Kemas kini serta-merta apabila nilai/opsyen berubah.</div>
+<table id="results">
+<thead>
+<tr>
+<th>Waris</th>
+<th>Pecahan</th>
+<th>Peratus</th>
+<th>Nilai (RM)</th>
+<th>Catatan</th>
+</tr>
+</thead>
+<tbody></tbody>
+<tfoot>
+<tr>
+<td><b>Jumlah</b></td>
+<td id="sumFrac" class="code">—</td>
+<td id="sumPct">—</td>
+<td id="sumRM">—</td>
+<td></td>
+</tr>
+</tfoot>
+</table>
+</div>
+<div style="text-align:center">
+<h3 class="section-title">Carta Pai</h3>
+<canvas id="pie" width="520" height="520" aria-label="Carta pecahan faraid"></canvas>
+</div>
+</div>
+
+<!-- Cadangan Agihan Aset -->
+<div style="margin-top:12px">
+<h3 class="section-title">Cadangan Agihan Aset</h3>
+<div class="muted">Sistem cuba padankan aset kepada waris berdasarkan nilai bahagian. Kemudian cadangkan transaksi tebus jika perlu.</div>
+<table id="assetAllocation" style="margin-top:8px">
+<thead><tr><th>Aset</th><th>Nilai (RM)</th><th>Dicadangkan Untuk</th></tr></thead>
+<tbody></tbody>
+</table>
+
+<h4 style="margin-top:12px">Penyelesaian Agihan (Cadangan Transaksi)</h4>
+<div id="settlement" class="settle-list"></div>
+</div>
+
+<!-- Layout Cetak -->
+<section class="print-layout card" id="printLayout" style="margin-top:12px;padding:18px">
+<div class="print-header">
+<div class="title">Laporan Faraid — Keputusan & Cadangan Agihan</div>
+<div class="print-meta" id="printMeta"></div>
+</div>
+
+<div id="printResults"></div>
+
+<div style="margin-top:12px" id="printAssets"></div>
+
+<div style="margin-top:12px" id="printSettlement"></div>
+
+<div class="muted" style="margin-top:8px">Nota: Pengiraan adalah berdasarkan input ringkas (suami/isteri, ibu, ayah, anak). Untuk kes kompleks, rujuk Mahkamah Syariah / peguam syarie.</div>
+</section>
+</section>
+</main>
+
+<script>
+(function(){
+/* ----- util ----- */
+const $ = s=>document.querySelector(s);
+const $all = s=>Array.from(document.querySelectorAll(s));
+function fmtPct(x){ return (x*100).toFixed(2)+'%'; }
+function fmtRM(x){ return 'RM ' + (isFinite(x)? Number(x||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) : '0.00'); }
+function fracToText(f){
+  if(Math.abs(f) < 1e-12) return '0';
+  const D=[2,3,4,6,8,12,24,48];
+  for(const d of D){
+    const n=Math.round(f*d);
+    if(Math.abs(n/d - f) < 1e-8) return n+'/'+d;
+  }
+  return f.toFixed(6);
+}
+function colors(n){
+  const base = ['#4c8bf5','#6ecb63','#ffb703','#f94144','#9b5de5','#00b4d8','#90be6d','#f9844a','#577590','#ff6b6b'];
+  const out = [];
+  for(let i=0;i<n;i++) out.push(base[i%base.length]);
+  return out;
+}
+/* ----- elements ----- */
+const decedentEl = $('#decedent');
+const estateEl = $('#estate');
+const hasSpouseEl= $('#hasSpouse');
+const spouseLbl = $('#spouseLbl');
+const hasMotherEl= $('#hasMother');
+const hasFatherEl= $('#hasFather');
+const sonsEl = $('#sons');
+const daughtersEl= $('#daughters');
+const statusBadge= $('#statusBadge');
+
+const tbody = $('#results tbody');
+const sumFracEl = $('#sumFrac');
+const sumPctEl = $('#sumPct');
+const sumRMEl = $('#sumRM');
+const pie = $('#pie');
+const ctx = pie.getContext('2d');
+
+const piePrint = document.createElement('canvas');
+piePrint.width = 640; piePrint.height = 640;
+const ctxP = piePrint.getContext('2d');
+
+const umNote = $('#umariyyatainNote');
+const awlNote = $('#awlNote');
+
+const printTable = $('#printTable');
+const printSubtitle = $('#printSubtitle');
+
+const marriagesBox = $('#marriages');
+const addMarriageBtn = $('#addMarriage');
+const autoSumEl = $('#autoSum');
+
+const assetsList = $('#assetsList');
+const addAssetBtn = $('#addAsset');
+const autoAssignBtn = $('#autoAssign');
+const clearAssetsBtn = $('#clearAssets');
+const assetAllocationTable = $('#assetAllocation tbody');
+const settlementDiv = $('#settlement');
+
+const printResults = $('#printResults');
+const printAssets = $('#printAssets');
+const printSettlement = $('#printSettlement');
+const printLayout = $('#printLayout');
+const printMeta = $('#printMeta');
+
+/* ----- state ----- */
+let assets = JSON.parse(localStorage.getItem('faraid_assets')||'[]');
+
+/* ---- drawing pie ---- */
+function drawPie(ctx, data){
+  const total = data.reduce((s,d)=>s+d.value,0);
+  const cx = ctx.canvas.width/2, cy = ctx.canvas.height/2;
+  const r = Math.min(cx, cy) - 12;
+  ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+  let a0 = -Math.PI/2;
+  data.forEach(d=>{
+    const ang = total>0 ? (d.value/total)*Math.PI*2 : 0;
+    ctx.beginPath(); ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,a0,a0+ang); ctx.closePath();
+    ctx.fillStyle = d.color; ctx.fill();
+    if(ang>0.1){
+      const mid = a0 + ang/2;
+      const lx = cx + Math.cos(mid)*r*0.6;
+      const ly = cy + Math.sin(mid)*r*0.6;
+      ctx.fillStyle = '#222';
+      ctx.font = '14px system-ui';
+      const txt = d.labelShort + ' ' + (d.value*100).toFixed(1)+'%';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(txt, lx, ly);
+    }
+    a0 += ang;
+  });
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.strokeStyle = '#e9e9f5'; ctx.lineWidth = 2; ctx.stroke();
+}
+
+/* ----- compute faraid (based on original logic) ----- */
+function compute(){
+  const dec = decedentEl.value; // male/female
+  spouseLbl.textContent = (dec==='male'?'Isteri':'Suami');
+
+  const estate = Math.max(0, parseFloat(estateEl.value || '0'));
+  const hasSpouse = hasSpouseEl.checked;
+  const hasMother = hasMotherEl.checked;
+  const hasFather = hasFatherEl.checked;
+  const sons = Math.max(0, parseInt(sonsEl.value || '0',10));
+  const daughters = Math.max(0, parseInt(daughtersEl.value || '0',10));
+  const hasDesc = (sons + daughters) > 0;
+
+  statusBadge.textContent = hasDesc ? 'Ada zuriat' : 'Tiada zuriat';
+  statusBadge.style.background = hasDesc ? '#e8fff1' : '#fff7e8';
+  statusBadge.style.borderColor = hasDesc ? '#b9e7c8' : '#f8d3a6';
+
+  // Fixed shares
+  let spouse=0, mother=0, fatherFixed=0, daughtersFixed=0;
+
+  // Spouse share
+  if(hasSpouse){
+    if(dec==='male'){ // balu
+      spouse = hasDesc ? 1/8 : 1/4;
+    }else{ // duda
+      spouse = hasDesc ? 1/4 : 1/2;
+    }
+  }
+
+  // Mother
+  if(hasMother){
+    if(hasDesc){
+      mother = 1/6;
+    }else{
+      // Umariyyatain: spouse + parents, no descendants
+      if(hasSpouse && hasFather){
+        mother = (1 - spouse) * (1/3);
+      }else{
+        mother = 1/3;
+      }
+    }
+  }
+
+  // Father fixed
+  if(hasFather){
+    fatherFixed = hasDesc ? 1/6 : 0; // with descendants, father takes 1/6
+  }
+
+  // Daughters fixed if no sons but daughters exist
+  if(sons===0 && daughters>0){
+    daughtersFixed = (daughters===1) ? 1/2 : 2/3;
+  }
+
+  // Total fixed & awl
+  let totalFixed = spouse + mother + fatherFixed + daughtersFixed;
+  let awlFactor = 1;
+  awlNote.style.display = 'none';
+  if(totalFixed > 1 + 1e-12){
+    awlFactor = 1 / totalFixed;
+    spouse *= awlFactor; mother *= awlFactor; fatherFixed *= awlFactor; daughtersFixed *= awlFactor;
+    totalFixed = 1;
+    awlNote.style.display = '';
+  }
+
+  // Residue
+  const residue = Math.max(0, 1 - totalFixed);
+  let fatherResid=0, childrenResid=0;
+
+  if(hasDesc){
+    if(sons>0){
+      // Sons exist => children take residue asabah (2:1)
+      childrenResid = residue;
+    } else {
+      // Only daughters => residue to father (if any)
+      fatherResid = hasFather ? residue : 0;
+    }
+  } else {
+    // No descendants => residue to father if present
+    fatherResid = hasFather ? residue : 0;
+  }
+
+  const father = fatherFixed + fatherResid;
+
+  // Children distribution rows
+  let rowsChildren = [];
+  if(sons>0){
+    const units = 2*sons + daughters;
+    const perUnit = units>0 ? childrenResid/units : 0;
+    const eachSon = 2*perUnit;
+    const eachDaughter = 1*perUnit;
+    if(sons>0) rowsChildren.push({name:`${sons} × Anak Lelaki`, frac: eachSon*sons, each: eachSon, note:'Asabah 2:1'});
+    if(daughters>0) rowsChildren.push({name:`${daughters} × Anak Perempuan`, frac: eachDaughter*daughters, each: eachDaughter, note:'Asabah 2:1'});
+  } else if(daughters>0){
+    const each = daughtersFixed/daughters;
+    rowsChildren.push({name:`${daughters} × Anak Perempuan`, frac: daughtersFixed, each, note:(daughters===1?'Fardh 1/2':'Fardh 2/3')});
+  }
+
+  // Show Umariyyatain note condition
+  umNote.style.display = (!hasDesc && hasSpouse && hasMother && hasFather) ? '' : 'none';
+
+  // Build rows
+  const rows = [];
+  if(hasSpouse) rows.push({name:(dec==='male'?'Isteri':'Suami'), frac:spouse, note:(dec==='male'?(hasDesc?'1/8 (ada anak)':'1/4 (tiada anak)'):(hasDesc?'1/4 (ada anak)':'1/2 (tiada anak)'))});
+  if(hasMother) rows.push({name:'Ibu', frac:mother, note: hasDesc?'1/6 (ada anak)': (hasSpouse&&hasFather?'ʿUmariyyatain: 1/3 baki selepas pasangan':'1/3 (tiada anak)') });
+  if(hasFather) rows.push({name:'Ayah', frac:father, note: hasDesc?(sons>0?'1/6 (fardh)':'1/6 + baki (dgn anak perempuan)'):'Baki (asabah)'}); 
+  rows.push(...rowsChildren);
+
+  // Totals
+  const sumFrac = rows.reduce((s,r)=>s+(r.frac||0),0);
+  const sumRM = sumFrac * estate;
+
+  // Render table
+  tbody.innerHTML='';
+  rows.forEach(r=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML = `
+      <td>${r.name}</td>
+      <td class="code">${fracToText(r.frac||0)}</td>
+      <td>${fmtPct(r.frac||0)}</td>
+      <td>${fmtRM((r.frac||0)*estate)}</td>
+      <td class="muted">${r.note||''}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  sumFracEl.textContent = fracToText(sumFrac);
+  sumPctEl.textContent = fmtPct(sumFrac);
+  sumRMEl.textContent = fmtRM(sumRM);
+
+  // Pie data
+  const cols = colors(rows.length);
+  const pieData = rows.map((r,i)=>({label:r.name,labelShort:r.name.replace(' ×','x').replace('Anak ','A. '), value:(r.frac||0), color:cols[i]}));
+  drawPie(ctx, pieData);
+
+  // Prepare print area
+  printMeta.textContent = `Jenis si mati: ${dec==='male'?'Lelaki':'Perempuan'} · Nilai harta: ${fmtRM(estate)} · Tarikh: ${new Date().toLocaleString()}`;
+  printResults.innerHTML = `
+    <h3>Keputusan Pembahagian</h3>
+    <table style="width:100%;border-collapse:collapse">
+      <thead><tr><th>Waris</th><th>Pecahan</th><th>Peratus</th><th>Nilai (RM)</th></tr></thead>
+      <tbody>
+        ${rows.map(r=>`<tr><td>${r.name}</td><td class="code">${fracToText(r.frac||0)}</td><td>${fmtPct(r.frac||0)}</td><td>${fmtRM((r.frac||0)*estate)}</td></tr>`).join('')}
+      </tbody>
+      <tfoot><tr><td colspan="3"><b>Jumlah</b></td><td>${fmtRM(sumRM)}</td></tr></tfoot>
+    </table>
+  `;
+
+  // store last computed rows/state for asset allocation
+  compute._rows = rows;
+  compute._estate = estate;
+  compute._sumRM = sumRM;
+}
+
+/* ----- assets UI ----- */
+function renderAssets(){
+  assetsList.innerHTML = '';
+  assets.forEach((a, idx)=>{
+    const div = document.createElement('div');
+    div.className = 'asset-row';
+    div.innerHTML = `
+      <input type="text" class="asset-name" placeholder="Nama aset (cth: Rumah Bukit)" value="${a.name||''}">
+      <input type="number" class="asset-value" min="0" step="0.01" value="${a.value||0}">
+      <button class="btn ghost asset-up">↑</button>
+      <button class="btn ghost asset-down">↓</button>
+      <button class="btn ghost asset-del">Padam</button>
+    `;
+    assetsList.appendChild(div);
+
+    div.querySelector('.asset-name').addEventListener('input', (e)=>{
+      assets[idx].name = e.target.value; saveAssets();
+    });
+    div.querySelector('.asset-value').addEventListener('input', (e)=>{
+      assets[idx].value = parseFloat(e.target.value||0); saveAssets();
+      compute(); // re-evaluate if estate based on assets (we don't auto-change estate)
+    });
+    div.querySelector('.asset-del').addEventListener('click', ()=>{
+      assets.splice(idx,1); saveAssets(); renderAssets();
+    });
+    div.querySelector('.asset-up').addEventListener('click', ()=>{
+      if(idx>0){ const t=assets[idx-1]; assets[idx-1]=assets[idx]; assets[idx]=t; saveAssets(); renderAssets(); }
+    });
+    div.querySelector('.asset-down').addEventListener('click', ()=>{
+      if(idx<assets.length-1){ const t=assets[idx+1]; assets[idx+1]=assets[idx]; assets[idx]=t; saveAssets(); renderAssets(); }
+    });
+  });
+}
+function saveAssets(){ localStorage.setItem('faraid_assets', JSON.stringify(assets)); }
+
+/* ----- auto assign assets to waris ----- */
+function autoAssign(){
+  // requires last compute
+  if(!compute._rows) compute();
+  const rows = compute._rows; // each has name & frac
+  const estate = compute._estate || 0;
+
+  // build waris map with entitlement value
+  const waris = [];
+  rows.forEach(r=>{
+    const val = (r.frac||0)*estate;
+    waris.push({name: r.name, entitlement: val, assigned: [], assignedValue: 0});
+  });
+
+  // sort waris by entitlement descending (so big shares get priority)
+  waris.sort((a,b)=>b.entitlement - a.entitlement);
+
+  // sort assets by value descending
+  const assetsCopy = assets.map(a=>({name:a.name, value: Number(a.value||0)})).sort((a,b)=>b.value - a.value);
+
+  // greedy assignment: for each asset, find waris with largest remaining entitlement - assignedValue
+  assetsCopy.forEach(asset=>{
+    // compute remaining needs
+    waris.sort((a,b)=> (b.entitlement - b.assignedValue) - (a.entitlement - a.assignedValue));
+    // pick first with positive need, else assign to smallest residual (to avoid leaving unassigned)
+    let target = waris.find(w=> (w.entitlement - w.assignedValue) > 0);
+    if(!target) target = waris[0];
+    target.assigned.push(asset);
+    target.assignedValue += asset.value;
+  });
+
+  // build allocation table
+  assetAllocationTable.innerHTML = '';
+  // for printing also build html
+  let printAssetsHtml = '<h3>Cadangan Agihan Aset</h3><table style="width:100%;border-collapse:collapse"><thead><tr><th>Aset</th><th>Nilai (RM)</th><th>Dicadangkan Untuk</th></tr></thead><tbody>';
+  assets.forEach(a=>{
+    // find owner
+    let owner = waris.find(w=> w.assigned.some(x=>x.name===a.name && Number(x.value)===Number(a.value)));
+    const ownerName = owner ? owner.name : '-';
+    assetAllocationTable.innerHTML += `<tr><td>${a.name}</td><td>${fmtRM(a.value)}</td><td>${ownerName}</td></tr>`;
+    printAssetsHtml += `<tr><td>${a.name}</td><td>${fmtRM(a.value)}</td><td>${ownerName}</td></tr>`;
+  });
+  printAssetsHtml += '</tbody></table>';
+
+  // settlement: compute net (assignedValue - entitlement)
+  waris.forEach(w=> w.net = Number((w.assignedValue - w.entitlement).toFixed(2)));
+
+  // create suggestion transactions to balance: payers (net>0) pay receivers (net<0)
+  const payers = waris.filter(w=> w.net>0).map(w=>({name:w.name, amount:w.net}));
+  const receivers = waris.filter(w=> w.net<0).map(w=>({name:w.name, amount:-w.net}));
+  const tx = [];
+  let pIdx=0, rIdx=0;
+  while(pIdx<payers.length && rIdx<receivers.length){
+    const p = payers[pIdx];
+    const r = receivers[rIdx];
+    const amt = Math.min(p.amount, r.amount);
+    tx.push({from: p.name, to: r.name, amount: amt});
+    p.amount -= amt; r.amount -= amt;
+    if(Math.abs(p.amount) < 0.005) pIdx++;
+    if(Math.abs(r.amount) < 0.005) rIdx++;
+  }
+
+  // render settlement
+  settlementDiv.innerHTML = '';
+  if(tx.length===0){
+    settlementDiv.innerHTML = `<div class="muted">Tiada cadangan transaksi diperlukan — aset seimbang dengan bahagian faraid.</div>`;
+  } else {
+    tx.forEach(t=>{
+      const el = document.createElement('div');
+      el.className = 'settle-item';
+      el.innerHTML = `<b>${t.from}</b> → <b>${t.to}</b> : ${fmtRM(t.amount)} <div class="muted">(Pembayaran/tebus untuk seimbangkan nilai)</div>`;
+      settlementDiv.appendChild(el);
+    });
+  }
+
+  // print areas
+  printAssets.innerHTML = printAssetsHtml;
+  printSettlement.innerHTML = '<h3>Penyelesaian Agihan (Cadangan)</h3>' + (tx.length? tx.map(t=>`<div style="margin-bottom:6px"><b>${t.from}</b> bayar <b>${fmtRM(t.amount)}</b> kepada <b>${t.to}</b></div>`).join('') : '<div class="muted">Tiada transaksi diperlukan.</div>');
+
+  // also show per-waris summary
+  const summaryHtml = '<h4>Ringkasan per waris (entitlement vs assigned)</h4>' + waris.map(w=>`<div style="margin-bottom:6px"><b>${w.name}</b>: Entitlement ${fmtRM(w.entitlement)} — Assigned ${fmtRM(w.assignedValue)} — Net ${(w.net>0? 'lebih by ':'kurang by ')+fmtRM(Math.abs(w.net))}</div>`).join('');
+  settlementDiv.insertAdjacentHTML('afterbegin', summaryHtml);
+
+  // store allocation for print
+  compute._allocation = {waris, tx, assets: assetsCopy};
+  // also render pie for print view
+  // build pie data using entitlement amounts for visual parity
+  const pieData = waris.map((w,i)=>({label: w.name, labelShort: w.name, value: w.entitlement/ (compute._estate||1), color: colors(waris.length)[i]}));
+  drawPie(ctxP, pieData);
+}
+
+/* ----- marriages helper (same as original) ----- */
+(function setupMarriageHelper(){
+  let idx = 0;
+  function row(id){
+    return `
+      <div class="row" data-id="${id}" style="margin-bottom:6px">
+        <label style="flex:1 1 220px"><span>Pasangan #${id+1} — Anak Lelaki</span>
+          <input type="number" class="m-sons" min="0" value="0">
+        </label>
+        <label style="flex:1 1 220px"><span>Pasangan #${id+1} — Anak Perempuan</span>
+          <input type="number" class="m-daughters" min="0" value="0">
+        </label>
+        <button class="btn ghost delMarriage" title="Padam baris">Padam</button>
+      </div>`;
+  }
+  function recomputeTotals(){
+    const mSons = [...marriagesBox.querySelectorAll('.m-sons')].map(i=>Number(i.value||0));
+    const mDaus = [...marriagesBox.querySelectorAll('.m-daughters')].map(i=>Number(i.value||0));
+    const s = mSons.reduce((a,b)=>a+b,0);
+    const d = mDaus.reduce((a,b)=>a+b,0);
+    // Salurkan ke input utama
+    sonsEl.value = s;
+    daughtersEl.value = d;
+    autoSumEl.textContent = `${s}L + ${d}P`;
+    compute();
+  }
+  function attachEvents(scope){
+    scope.querySelectorAll('input').forEach(inp=>inp.addEventListener('input', recomputeTotals));
+    scope.querySelectorAll('.delMarriage').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        const wrap = e.target.closest('.row[data-id]');
+        if(wrap){ wrap.remove(); renumber(); recomputeTotals(); }
+      });
+    });
+  }
+  function renumber(){
+    [...marriagesBox.querySelectorAll('.row[data-id]')].forEach((el,i)=>{
+      el.dataset.id = i;
+      el.querySelectorAll('span')[0].textContent = `Pasangan #${i+1} — Anak Lelaki`;
+      el.querySelectorAll('span')[1].textContent = `Pasangan #${i+1} — Anak Perempuan`;
+    });
+    idx = marriagesBox.querySelectorAll('.row[data-id]').length;
+  }
+  addMarriageBtn.addEventListener('click', ()=>{
+    const tmp = document.createElement('div');
+    tmp.innerHTML = row(idx++);
+    const block = tmp.firstElementChild;
+    marriagesBox.appendChild(block);
+    attachEvents(block);
+  });
+  // Sediakan 2 perkahwinan lalai (boleh dipadam)
+  addMarriageBtn.click(); addMarriageBtn.click();
+})();
+
+/* ----- assets actions ----- */
+addAssetBtn.addEventListener('click', ()=>{
+  assets.push({name:'Aset baharu', value:0});
+  saveAssets(); renderAssets();
+});
+clearAssetsBtn.addEventListener('click', ()=>{ if(confirm('Padam semua aset?')){ assets=[]; saveAssets(); renderAssets(); }});
+autoAssignBtn.addEventListener('click', ()=>{ autoAssign(); });
+
+/* ----- export CSV (reuse original) ----- */
+function exportCSV(){
+  const rows = Array.from($('#results tbody').rows);
+  let csv = 'Waris,Pecahan,Peratus,Nilai (RM),Catatan\n';
+  rows.forEach(tr=>{
+    const tds = Array.from(tr.cells).map(td=>('"'+td.textContent.replace(/"/g,'""')+'"'));
+    csv += tds.join(',')+'\n';
+  });
+  csv += `"Jumlah","${$('#sumFrac').textContent}","${$('#sumPct').textContent}","${$('#sumRM').textContent}",""\n`;
+  const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'faraid-pro.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ----- save/load cases (localStorage) ----- */
+function saveCase(){
+  const name = prompt('Nama kes (cth: “Harta 1.2 juta – si mati lelaki”):');
+  if(!name) return;
+  const data = {
+    decedent: decedentEl.value,
+    estate: estateEl.value,
+    spouse: hasSpouseEl.checked,
+    mother: hasMotherEl.checked,
+    father: hasFatherEl.checked,
+    sons: sonsEl.value,
+    daughters: daughtersEl.value,
+    assets
+  };
+  const all = JSON.parse(localStorage.getItem('faraidProCases')||'{}');
+  all[name]=data;
+  localStorage.setItem('faraidProCases', JSON.stringify(all));
+  alert('Kes disimpan.');
+}
+function loadCase(){
+  const all = JSON.parse(localStorage.getItem('faraidProCases')||'{}');
+  const names = Object.keys(all);
+  if(names.length===0){ alert('Tiada kes disimpan.'); return; }
+  const picked = prompt('Pilih nama kes:\n\n'+names.map((n,i)=>`${i+1}. ${n}`).join('\n')+'\n\nTaip nombor atau nama.');
+  if(!picked) return;
+  let key = picked;
+  if(/^\d+$/.test(picked)){
+    const idx = parseInt(picked,10)-1;
+    if(idx<0||idx>=names.length){ alert('Indeks tidak sah.'); return; }
+    key = names[idx];
+  }
+  const d = all[key];
+  if(!d){ alert('Nama kes tidak ditemui.'); return; }
+  decedentEl.value = d.decedent;
+  estateEl.value = d.estate;
+  hasSpouseEl.checked = !!d.spouse;
+  hasMotherEl.checked = !!d.mother;
+  hasFatherEl.checked = !!d.father;
+  sonsEl.value = d.sons;
+  daughtersEl.value = d.daughters;
+  assets = d.assets || [];
+  saveAssets(); renderAssets();
+  compute();
+}
+
+/* ----- save assets/misc to localStorage on change ----- */
+function persistInputs(){
+  localStorage.setItem('faraid_decedent', decedentEl.value);
+  localStorage.setItem('faraid_estate', estateEl.value);
+  localStorage.setItem('faraid_spouse', hasSpouseEl.checked);
+  localStorage.setItem('faraid_mother', hasMotherEl.checked);
+  localStorage.setItem('faraid_father', hasFatherEl.checked);
+  localStorage.setItem('faraid_sons', sonsEl.value);
+  localStorage.setItem('faraid_daughters', daughtersEl.value);
+}
+['input','change'].forEach(ev=>{
+  document.body.addEventListener(ev, e=>{
+    if([decedentEl,estateEl,hasSpouseEl,hasMotherEl,hasFatherEl,sonsEl,daughtersEl].includes(e.target)){
+      persistInputs();
+      compute();
+    }
+  });
+});
+
+/* ----- set demo/reset/export/save/load/print ----- */
+$('#reset').addEventListener('click', ()=>{ decedentEl.value='male'; estateEl.value=''; hasSpouseEl.checked=true; hasMotherEl.checked=true; hasFatherEl.checked=true; sonsEl.value='1'; daughtersEl.value='0'; assets=[]; saveAssets(); renderAssets(); compute(); });
+$('#fillDemo').addEventListener('click', ()=>{ decedentEl.value='male'; estateEl.value='1200000'; hasSpouseEl.checked=false; hasMotherEl.checked=true; hasFatherEl.checked=false; sonsEl.value='5'; daughtersEl.value='6'; assets = [{name:'Rumah',value:600000},{name:'Akaun Bank',value:300000},{name:'Emas',value:60000}]; saveAssets(); renderAssets(); compute(); });
+$('#export').addEventListener('click', exportCSV);
+$('#save').addEventListener('click', saveCase);
+$('#load').addEventListener('click', loadCase);
+$('#print').addEventListener('click', ()=>{
+  // ensure compute & allocation up to date
+  compute();
+  if(!compute._allocation) autoAssign();
+  // open print dialog
+  window.print();
+});
+
+/* ----- assets persistence render on load ----- */
+function initFromStorage(){
+  // inputs
+  decedentEl.value = localStorage.getItem('faraid_decedent') || decedentEl.value;
+  estateEl.value = localStorage.getItem('faraid_estate') || estateEl.value;
+  hasSpouseEl.checked = localStorage.getItem('faraid_spouse') === 'true' || hasSpouseEl.checked;
+  hasMotherEl.checked = localStorage.getItem('faraid_mother') === 'true' || hasMotherEl.checked;
+  hasFatherEl.checked = localStorage.getItem('faraid_father') === 'true' || hasFatherEl.checked;
+  sonsEl.value = localStorage.getItem('faraid_sons') || sonsEl.value;
+  daughtersEl.value = localStorage.getItem('faraid_daughters') || daughtersEl.value;
+
+  // assets loaded earlier from storage var
+  renderAssets();
+}
+
+/* ----- render initial ----- */
+initFromStorage();
+compute();
+renderAssets();
+
+/* ----- draw print pie into print layout when print media active ----- */
+window.matchMedia('print').addListener(m=>{
+  if(m.matches){
+    // print started
+    // ensure allocation up to date
+    compute();
+    if(!compute._allocation) autoAssign();
+    // put pie into print layout
+    const holder = document.createElement('div');
+    holder.appendChild(piePrint);
+    // embed in printResults (if not already)
+    if(!$('#printLayout canvas')) $('#printLayout').appendChild(piePrint);
+  }
+});
+
+/* ----- export/import simple (optional) ----- */
+$('#export').addEventListener('click', exportCSV);
+$('#addAsset').addEventListener('click', ()=>{ assets.push({name:'Aset baharu', value:0}); saveAssets(); renderAssets(); });
+
+})();
+</script>
+</body>
+</html>
